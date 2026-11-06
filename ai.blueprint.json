@@ -325,7 +325,7 @@
         {
           "name": "kind",
           "type": "string",
-          "description": "The kind of work: chat, workflow_run, agency_review, test_run or background_job. Empty on rows counted before kinds were kept, read as other."
+          "description": "The kind of work: chat, workflow_run, agency_review, test_run, background_job or connection_test. Empty on rows counted before kinds were kept, read as other."
         },
         {
           "name": "person",

@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/aosanya/mwanachama-backend-ai/models"
 )
 
 const (
@@ -35,6 +37,9 @@ type ProbeResult struct {
 	Outcome ProbeOutcome
 	Reply   string
 	Elapsed time.Duration
+
+	InputTokens  int
+	OutputTokens int
 }
 
 type Prober interface {
@@ -48,7 +53,7 @@ func NewHTTPProber() Prober { return httpProber{client: &http.Client{Timeout: 20
 func (p httpProber) Probe(ctx context.Context, a Account, key string) ProbeResult {
 	started := time.Now()
 	reply, out := Call(ctx, p.client, a, key, Request{Prompt: probePrompt, MaxTokens: 8})
-	return ProbeResult{Outcome: out, Reply: reply.Text, Elapsed: time.Since(started)}
+	return ProbeResult{Outcome: out, Reply: reply.Text, Elapsed: time.Since(started), InputTokens: reply.InputTokens, OutputTokens: reply.OutputTokens}
 }
 
 func WithProber(p Prober) Option {
@@ -63,7 +68,9 @@ func (m *accountManager) TestAccount(ctx context.Context, agencyID, accountID st
 	if in.Key != "" {
 		return m.testTypedKey(ctx, held, in.Key)
 	}
-	held = m.withTest(held, m.probeStoredKey(ctx, held))
+	rec := m.probeStoredKey(ctx, held)
+	held = m.withTest(held, rec)
+	m.recordConnectionTest(ctx, held, rec)
 	if err := m.update(ctx, roleAccount, held.ID, held); err != nil {
 		return Account{}, err
 	}
@@ -74,7 +81,16 @@ func (m *accountManager) testTypedKey(ctx context.Context, held Account, key str
 	if strings.TrimSpace(key) == "" || len(key) > maxKeyBytes {
 		return Account{}, ErrInvalidKey
 	}
-	return m.withTest(held, m.probeWith(ctx, held, key)), nil
+	rec := m.probeWith(ctx, held, key)
+	m.recordConnectionTest(ctx, held, rec)
+	return m.withTest(held, rec), nil
+}
+
+func (m *accountManager) recordConnectionTest(ctx context.Context, a Account, rec testRecord) {
+	if rec.result != TestWorking {
+		return
+	}
+	_, _ = m.RecordUsage(context.WithoutCancel(ctx), a.AgencyID, UsageInput{AccountID: a.ID, TokensIn: rec.tokensIn, TokensOut: rec.tokensOut, Kind: models.KindConnectionTest})
 }
 
 func (m *accountManager) withTest(a Account, rec testRecord) Account {
@@ -88,6 +104,9 @@ type testRecord struct {
 	prompt string
 	reply  string
 	ms     int
+
+	tokensIn  int
+	tokensOut int
 }
 
 func (m *accountManager) probeStoredKey(ctx context.Context, a Account) testRecord {
@@ -104,7 +123,7 @@ func (m *accountManager) probeWith(ctx context.Context, a Account, key string) t
 		prober = NewHTTPProber()
 	}
 	got := prober.Probe(ctx, a, key)
-	rec := testRecord{result: resultOf(got.Outcome), prompt: probePrompt, ms: wholeMilliseconds(got.Elapsed)}
+	rec := testRecord{result: resultOf(got.Outcome), prompt: probePrompt, ms: wholeMilliseconds(got.Elapsed), tokensIn: got.InputTokens, tokensOut: got.OutputTokens}
 	if got.Outcome == ProbeOK {
 		rec.reply = shownReply(got.Reply, key)
 	}

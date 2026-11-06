@@ -15,11 +15,14 @@ type fakeProber struct {
 	reply   string
 	elapsed time.Duration
 	seen    string
+
+	inputTokens  int
+	outputTokens int
 }
 
 func (f *fakeProber) Probe(_ context.Context, _ ai.Account, key string) ai.ProbeResult {
 	f.seen = key
-	return ai.ProbeResult{Outcome: f.out, Reply: f.reply, Elapsed: f.elapsed}
+	return ai.ProbeResult{Outcome: f.out, Reply: f.reply, Elapsed: f.elapsed, InputTokens: f.inputTokens, OutputTokens: f.outputTokens}
 }
 
 func TestAccountTestEachReason(t *testing.T) {

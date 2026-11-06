@@ -1,22 +1,23 @@
 package models
 
 const (
-	KindChat          = "chat"
-	KindWorkflowRun   = "workflow_run"
-	KindAgencyReview  = "agency_review"
-	KindTestRun       = "test_run"
-	KindBackgroundJob = "background_job"
-	KindOther         = "other"
-	WindowToday       = "today"
-	Window7Days       = "7d"
-	WindowMonth       = "month"
-	WindowLastMonth   = "last_month"
-	GroupByPerson     = "person"
-	GroupByAgent      = "agent"
-	UsageDayLayout    = "2006-01-02"
+	KindChat           = "chat"
+	KindWorkflowRun    = "workflow_run"
+	KindAgencyReview   = "agency_review"
+	KindTestRun        = "test_run"
+	KindBackgroundJob  = "background_job"
+	KindConnectionTest = "connection_test"
+	KindOther          = "other"
+	WindowToday        = "today"
+	Window7Days        = "7d"
+	WindowMonth        = "month"
+	WindowLastMonth    = "last_month"
+	GroupByPerson      = "person"
+	GroupByAgent       = "agent"
+	UsageDayLayout     = "2006-01-02"
 )
 
-var UsageKinds = []string{KindChat, KindWorkflowRun, KindAgencyReview, KindTestRun, KindBackgroundJob}
+var UsageKinds = []string{KindChat, KindWorkflowRun, KindAgencyReview, KindTestRun, KindBackgroundJob, KindConnectionTest}
 
 var UsageWindows = []string{WindowToday, Window7Days, WindowMonth, WindowLastMonth}
 
