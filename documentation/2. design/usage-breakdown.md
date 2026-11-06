@@ -6,7 +6,7 @@ Decision 162 of the hub project: the studio's Usage pages show where an agency's
 
 `kind` is one of `chat`, `workflow_run`, `agency_review`, `test_run`, `background_job` or `connection_test` (one answered click of Test connection on an account, counted as one request with the tokens the model reported). `person` is the opaque id of the member or manager who started the work and is empty when the agent started it itself. Both ride on the usage record (`ai_record_usage`, `UsageInput`), on `ai_chat_account` (`ChatInput`) and, for the seat gateway, on the headers `X-Usage-Kind` and `X-Usage-Person`.
 
-A chat as an agent role (`role_id` given) with no kind is refused as an invalid chat, "the call names no kind of work", before the model is reached. A gateway call with no kind header, or one that is not one of the five, is refused with 400 and the same sentence before anything leaves. A kind that is not one of the five is refused on `ai_record_usage` too. A record that names no kind is still counted against every limit and is kept with an empty kind, which the breakdown reads as `other`.
+A chat as an agent role (`role_id` given) with no kind is refused as an invalid chat, "the call names no kind of work", before the model is reached. A gateway call with no kind header, or one that is not one of the six, is refused with 400 and the same sentence before anything leaves. A kind that is not one of the six is refused on `ai_record_usage` too. A record that names no kind is still counted against every limit and is kept with an empty kind, which the breakdown reads as `other`.
 
 ## The `usage_day` object
 
