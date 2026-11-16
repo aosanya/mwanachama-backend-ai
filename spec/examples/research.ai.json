@@ -56,6 +56,12 @@
       "name": "preferred_model",
       "table": "preferred_models",
       "description": "The model a person picked in the chat."
+    },
+    {
+      "role": "assistant_limits",
+      "name": "assistant_allowance",
+      "table": "assistant_allowances",
+      "description": "What one person may spend on the assistant in a day and a month."
     }
   ]
 }

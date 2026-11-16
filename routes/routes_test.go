@@ -110,6 +110,8 @@ func TestRoutesAreTheDeclaredTable(t *testing.T) {
 		"GET /agencies/{agencyID}/chat-models",
 		"PUT /agencies/{agencyID}/chat-models/pick",
 		"PUT /agencies/{agencyID}/ai-roles/{roleID}/limits",
+		"GET /agencies/{agencyID}/assistant-limits",
+		"PUT /agencies/{agencyID}/assistant-limits",
 	}
 	sort.Strings(want)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
