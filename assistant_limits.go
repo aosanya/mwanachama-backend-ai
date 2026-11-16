@@ -44,13 +44,13 @@ func (m *accountManager) SetAssistantLimits(ctx context.Context, agencyID string
 func (m *accountManager) ChatAccountAs(ctx context.Context, agencyID, accountID, personID string, in ChatInput) (ChatReply, error) {
 	if personID != "" {
 		in.Person = personID
-		if err := m.checkPersonShare(ctx, agencyID, personID); err != nil {
+		if err := m.CheckPersonShare(ctx, agencyID, personID); err != nil {
 			return ChatReply{}, err
 		}
 	}
 	return m.ChatAccount(ctx, agencyID, accountID, in)
 }
-func (m *accountManager) checkPersonShare(ctx context.Context, agencyID, personID string) error {
+func (m *accountManager) CheckPersonShare(ctx context.Context, agencyID, personID string) error {
 	limits, err := m.GetAssistantLimits(ctx, agencyID)
 	if err != nil {
 		return err
