@@ -8,18 +8,19 @@
 scripts/hub-copy-diff.sh [path-to-hub-modules-ai]
 ```
 
-The default path is `../projects/hub-steward/code/wakala-api/modules/ai`, relative to this repository's parent folder. The exit code is 1 when the trees differ, 0 when they do not. The script and `scripts/hubdiff` are the ones of `mwanachama-backend-git` (G78), with the module name changed.
+The default path is `../projects/hub-steward/code/wakala-api/modules/ai`, relative to this repository's parent folder. The exit code is 1 when the output has any line starting with `diff `, `Binary files ` or `Only in hub`, and 0 otherwise, so `Only in backend` lines alone (this repository's own tests, `mcp` and `spec`) leave it at 0. The script and `scripts/hubdiff` are the ones of `mwanachama-backend-git` (G78), with the module name changed; the script here carries the fix of hub issue S70, which the insights and market repositories took first (I13, M6).
 
 ## What it does
 
 1. Copies the `*.go` and `*.json` files of this repository and of the hub folder into two temporary folders, leaving out `cmd/`, `documentation/`, `scripts/` and `.git/`.
 2. Rewrites the hub's imports: `wakalaserver/modules/shared/` becomes `github.com/aosanya/mwanachama-backend-shared/` and `wakalaserver/modules/ai` becomes `github.com/aosanya/mwanachama-backend-ai`.
 3. Runs every Go file on both sides through `scripts/hubdiff`, which parses it, drops all comments and prints it with `gofmt`, so comments and layout do not show as differences.
-4. Runs `diff -r backend hub`.
+4. Runs `diff -r backend hub` and prints its output.
+5. Exits 1 if that output has a `diff ` line (a file differs, JSON files included), a `Binary files ` line or an `Only in hub` line (the hub has something this repository lacks); otherwise exits 0.
 
 ## Result of 2026-11-16
 
-Every difference left is this repository being ahead of the hub:
+The script exits 1 today, because four files differ and each is this repository being ahead of the hub (`ai.blueprint.json`, `ai.operations.json`, `models/usage_day.go`, `probe.go`, all the `connection_test` change). Every difference left is this repository being ahead of the hub:
 
 | Difference | Reason |
 |---|---|
@@ -27,7 +28,7 @@ Every difference left is this repository being ahead of the hub:
 | Only here: the `mcp` package and `spec/examples` | Part of the standalone module; the hub mounts the module through `routes` and never carried them. |
 | Only here: the test files of this repository | The hub copy of 2026-11-04 was made with fewer tests; these test code that is identical in both. |
 
-Nothing is `Only in hub`.
+Nothing is `Only in hub`. Once the hub takes the `connection_test` change, only `Only in backend` lines remain and the script exits 0.
 
 ## The hub commits carried over
 
