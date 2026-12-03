@@ -57,10 +57,13 @@ func validChat(in ChatInput) error {
 		if err := validMessage(i+1, m); err != nil {
 			return err
 		}
-		size += len(m.Content)
+		size += len(m.Content) + partsTextBytes(m.Parts)
 	}
 	if size > maxChatBytes {
 		return invalidChat("the conversation is too long")
+	}
+	if err := validPictures(in.Messages); err != nil {
+		return err
 	}
 	return validTools(in.Tools)
 }
@@ -69,11 +72,19 @@ func validMessage(n int, m ChatMessage) error {
 	if m.Role != roleAssistant && len(m.ToolCalls) > 0 {
 		return invalidChat("message %d: only an assistant message carries tool_calls", n)
 	}
+	if m.Role != roleUser && len(m.Parts) > 0 {
+		return invalidChat("message %d: only a user message carries parts", n)
+	}
 	switch m.Role {
-	case roleSystem, roleUser:
+	case roleSystem:
 		if strings.TrimSpace(m.Content) == "" {
 			return invalidChat("message %d: content is required", n)
 		}
+	case roleUser:
+		if strings.TrimSpace(m.Content) == "" && len(m.Parts) == 0 {
+			return invalidChat("message %d: content is required", n)
+		}
+		return validParts(n, m.Parts)
 	case roleAssistant:
 		if strings.TrimSpace(m.Content) == "" && len(m.ToolCalls) == 0 {
 			return invalidChat("message %d: an assistant message needs content or tool_calls", n)

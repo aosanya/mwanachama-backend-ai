@@ -13,6 +13,7 @@ import (
 type (
 	ChatInput    = models.ChatInput
 	ChatMessage  = models.ChatMessage
+	ChatPart     = models.ChatPart
 	ChatTool     = models.ChatTool
 	ChatToolCall = models.ChatToolCall
 	ChatReply    = models.ChatReply
@@ -124,7 +125,7 @@ func chatRequest(in ChatInput, limit int) Request {
 		for _, c := range m.ToolCalls {
 			calls = append(calls, ToolCall{ID: c.ID, Name: c.Name, Arguments: objectOrEmpty(c.Arguments)})
 		}
-		messages = append(messages, Message{Role: m.Role, Content: m.Content, ToolCalls: calls, ToolCallID: m.ToolCallID})
+		messages = append(messages, Message{Role: m.Role, Content: m.Content, Parts: m.Parts, ToolCalls: calls, ToolCallID: m.ToolCallID})
 	}
 	tools := make([]Tool, 0, len(in.Tools))
 	for _, t := range in.Tools {

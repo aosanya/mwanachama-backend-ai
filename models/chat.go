@@ -11,9 +11,17 @@ type ChatToolCall struct {
 	Arguments json.RawMessage `json:"arguments"`
 }
 
+type ChatPart struct {
+	Type      string `json:"type"`
+	Text      string `json:"text,omitempty"`
+	MediaType string `json:"media_type,omitempty"`
+	Data      string `json:"data,omitempty"`
+}
+
 type ChatMessage struct {
 	Role       string         `json:"role"`
 	Content    string         `json:"content"`
+	Parts      []ChatPart     `json:"parts,omitempty"`
 	ToolCalls  []ChatToolCall `json:"tool_calls,omitempty"`
 	ToolCallID string         `json:"tool_call_id,omitempty"`
 }

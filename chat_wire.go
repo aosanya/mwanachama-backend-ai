@@ -18,6 +18,7 @@ var errNoHistory = errors.New("this provider does not take a conversation yet")
 type Message struct {
 	Role       string
 	Content    string
+	Parts      []ChatPart
 	ToolCalls  []ToolCall
 	ToolCallID string
 }
@@ -45,7 +46,7 @@ func openAIMessage(m Message) map[string]any {
 		return map[string]any{"role": roleTool, "tool_call_id": m.ToolCallID, "content": m.Content}
 	}
 	if m.Role != roleAssistant || len(m.ToolCalls) == 0 {
-		return map[string]any{"role": m.Role, "content": m.Content}
+		return map[string]any{"role": m.Role, "content": openAIContent(m)}
 	}
 	calls := make([]map[string]any, 0, len(m.ToolCalls))
 	for _, c := range m.ToolCalls {
@@ -75,7 +76,7 @@ func anthropicMessages(r Request) (string, []map[string]any) {
 		case roleAssistant:
 			out = append(out, map[string]any{"role": roleAssistant, "content": anthropicBlocks(m)})
 		default:
-			out = append(out, map[string]any{"role": roleUser, "content": m.Content})
+			out = append(out, map[string]any{"role": roleUser, "content": anthropicContent(m)})
 		}
 	}
 	return strings.Join(system, "\n\n"), out
